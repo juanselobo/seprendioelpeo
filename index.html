@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¡Se Prendió el Peo!</title>
+    
+    <link rel="icon" type="image/png" href="logo.png"> 
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#FF0000">
+
+    <style>
+        /* --- BLOQUEO TOTAL DE INTERFAZ --- */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            outline: none !important;
+            caret-color: transparent !important; 
+        }
+
+        textarea {
+            caret-color: #000 !important;
+            -webkit-user-select: text !important;
+            user-select: text !important;
+            cursor: text !important;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        body { 
+            font-family: 'Arial Black', sans-serif; 
+            background-color: #FF0000; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+            flex-direction: column; 
+            color: white; 
+        }
+
+        /* TEXTOS INTOCABLES */
+        h1, h2, h3, p, div, span, .big-text {
+            cursor: default;
+            pointer-events: none; 
+        }
+        
+        /* EXCEPCIONES INTERACTIVAS */
+        button, a, .region-option label, .link-discreto, input, textarea {
+            pointer-events: auto;
+        }
+
+        .screen { display: none; width: 90%; max-width: 400px; height: 100%; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box; position: relative; }
+        .active { display: flex; }
+        
+        .card { 
+            background: white; 
+            color: #111;
+            padding: 20px; 
+            border-radius: 20px; 
+            box-shadow: 8px 8px 0 #111; 
+            border: 4px solid #111; 
+            width: 100%; 
+            margin-bottom: 20px; 
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+        
+        button { 
+            background-color: #FFD700; 
+            color: #111; 
+            padding: 18px; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            width: 100%; 
+            text-transform: uppercase; 
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.3); 
+            transition: transform 0.1s; 
+            touch-action: manipulation; 
+            margin-bottom: 10px; 
+            border: 3px solid #111;
+        }
+        button:active { transform: scale(0.96); }
+        
+        .btn-secondary { background: white; color: #111; border: 3px solid #111; }
+        
+        .btn-omitir {
+            background-color: #111; 
+            color: #FFD700;
+            border: 3px solid #FFD700;
+            padding: 15px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.2;
+        }
+        
+        textarea { 
+            padding: 15px; font-size: 1.2rem; border-radius: 10px; border: 3px solid #111; width: 85%; text-align: center; margin-bottom: 15px; font-family: 'Arial', sans-serif; 
+            box-shadow: none; outline: none; 
+        }
+
+        .region-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 20px; }
+        .region-option input { display: none; }
+        .region-option label { 
+            display: block; background: #fff; border: 3px solid #111; padding: 10px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; color: #111; transition: 0.2s;
+        }
+        .region-option input:checked + label { background: #FFD700; border-color: #111; transform: scale(1.02); }
+
+        .penitencia-check input:checked + label {
+            background: #111; 
+            color: #FFD700;
+            border-color: #FFD700;
+        }
+
+        h1 { line-height: 1; margin-bottom: 5px; text-shadow: 2px 2px 0 #111; }
+        h2 { font-size: 1.4rem; color: white; margin-bottom: 15px; text-shadow: 2px 2px 0 #111; }
+        .big-text { font-size: 6rem; margin: 10px 0; color: #111; line-height: 1; }
+        
+        .btn-peque { background-color: #FFD700; } 
+        .btn-medio { background-color: #FFA500; } 
+        .btn-grande { background-color: #FF4500; } 
+
+        .link-discreto { background: transparent; border: none; color: white; font-size: 0.85rem; text-decoration: underline; margin-top: 15px; padding: 10px; cursor: pointer; opacity: 0.8; text-shadow: 1px 1px 0 #111; }
+
+        .scroll-content { width: 100%; max-height: 55vh; overflow-y: auto; text-align: left; background: white; border: 3px solid #111; border-radius: 15px; padding: 15px; box-sizing: border-box; margin-bottom: 15px; font-family: 'Arial', sans-serif; font-size: 0.9rem; line-height: 1.4; color: #222; }
+        .scroll-content h3 { margin-top: 15px; color: #FF0000; font-family: 'Arial Black', sans-serif; font-size: 1rem; text-transform: uppercase; }
+
+        /* MODAL DE EXPLOSIÓN */
+        #modal-explosion {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #modal-explosion.active { display: flex !important; animation: shake 0.5s; }
+        
+        .modal-content {
+            background: #FFD700;
+            border: 5px solid #111;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.4);
+            color: #111;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-3px, -2px) rotate(-1deg); }
+            50% { transform: translate(3px, 2px) rotate(1deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MODAL EXPLOSIÓN -->
+    <div id="modal-explosion">
+        <div class="modal-content">
+            <h1 style="color:#FF0000; font-size:3rem; margin:0;">¡PUM!</h1>
+            <h2 style="margin-top:0;">SE PRENDIÓ EL PEO</h2>
+            <div id="modal-mensaje" style="font-size:1.3rem; font-weight:bold; margin:20px 0; line-height:1.2; border: 2px dashed #111; padding: 10px;">...</div>
+            
+            <div style="display:flex; gap:10px;">
+                <button onclick="declinarVaina()" style="background:#111; color:#FFD700; width:50%; font-size:0.7rem;">SOY UNA LOCA Y ME DA MIEDO</button>
+                <button onclick="cerrarModal()" style="background:#FF0000; color:#fff; width:50%; font-size:1rem;">¡DALE PUES!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+        <img src="logo.png" style="width:160px; margin-bottom:10px; filter: drop-shadow(5px 5px 0 #111);" onerror="this.src='https://cdn-icons-png.flaticon.com/512/564/564619.png'">
+        <h1>¡Se Prendió el Peo!</h1>
+        <p style="margin-bottom: 20px; font-weight: bold; font-style: italic;">¡Mosca que esta vaina explota!</p>
+        
+        <button onclick="showScreen('screen-setup')" style="height: 75px; font-size: 1.4rem;">¡ARMAR EL BOCHINCHE!</button>
+        
+        <div style="display: flex; gap: 10px; width: 100%;">
+            <button onclick="showScreen('screen-install')" class="btn-secondary" style="font-size: 0.8rem;">📲 INSTALAR</button>
+            <button onclick="showScreen('screen-instructions')" class="btn-secondary" style="font-size: 0.8rem;">❓ REGLAS</button>
+        </div>
+        <button onclick="compartirApp()" class="btn-secondary" style="background:#FFD700; border: 2px dashed #111;">📢 PASAR EL LINK</button>
+        
+        <div style="display: flex; gap: 10px;">
+            <button onclick="showScreen('screen-sugerencias')" class="link-discreto">💡 Sugerencias</button>
+            <button onclick="location.reload()" class="link-discreto">🔄 Actualizar</button>
+        </div>
+    </div>
+
+    <!-- REGLAS -->
+    <div id="screen-instructions" class="screen">
+        <h2>¿CÓMO ES LA VUELTA?</h2>
+        <div class="scroll-content">
+            <h3>¿De qué trata?</h3>
+            <p>Es la papa caliente versión criolla. El tiempo corre, la vaina pita y al que le explote... ¡Se jodió!</p>
+            <h3>🔥 La Jugada:</h3>
+            <ul>
+                <li><b>Cuadra el grupo:</b> Elige las regiones (Caraqueños, Maracuchos, Gochos...).</li>
+                <li><b>Ponle ritmo:</b> "A toda mecha" es para los valientes.</li>
+                <li><b>Sale el tema:</b> Di una palabra válida con la letra y pasa el celular.</li>
+            </ul>
+            <h3>⚠️ Omitir:</h3>
+            <p>Si no sabes qué decir, dale a "Pasa esa vaina", pero mosca: ¡Eso acelera la explosión!</p>
+        </div>
+        <button onclick="showScreen('screen-home')">ENTENDIDO</button>
+    </div>
+
+    <!-- INSTALAR -->
+    <div id="screen-install" class="screen">
+        <h2>METERLA AL CELULAR</h2>
+        <div class="scroll-content">
+            <p>Pa' que jueguen en pantalla completa:</p>
+            <h3>🍎 IPHONE (Safari):</h3>
+            <p>1. Dale al botón <b>"Compartir"</b> (el cuadrito con la flecha).</p>
+            <p>2. Busca <b>"Agregar a Inicio"</b>.</p>
+            <h3>🤖 ANDROID (Chrome):</h3>
+            <p>1. Dale a los <b>3 punticos</b> arriba a la derecha.</p>
+            <p>2. Busca <b>"Instalar aplicación"</b> o "Agregar a pantalla principal".</p>
+        </div>
+        <button onclick="showScreen('screen-home')">LISTO</button>
+    </div>
+
+    <!-- SETUP -->
+    <div id="screen-setup" class="screen">
+        <h2>¿QUIÉNES ESTAMOS?</h2>
+        <div class="region-grid">
+            <div class="region-option"><input type="checkbox" id="reg-general" checked><label for="reg-general">🇻🇪 General</label></div>
+            <div class="region-option"><input type="checkbox" id="reg-caracas"><label for="reg-caracas">🏙️ Caracas</label></div>
+            <div class="region-option"><input type="checkbox" id="reg-zulia"><label for="reg-zulia">☀️ Maracaibo</label></div>
+            <div class="region-option"><input type="checkbox" id="reg-gocho"><label for="reg-gocho">🏔️ Los Andes</label></div>
+            <div class="region-option"><input type="checkbox" id="reg-oriente"><label for="reg-oriente">🏖️ Oriente</label></div>
+            <div class="region-option"><input type="checkbox" id="reg-llano"><label for="reg-llano">🤠 El Llano</label></div>
+        </div>
+
+        <div style="width: 100%; margin-bottom: 20px;">
+            <div class="region-option penitencia-check">
+                <input type="checkbox" id="opt-penitencias" checked>
+                <label for="opt-penitencias">😈 ¿ACTIVAR PENITENCIAS?</label>
+            </div>
+        </div>
+
+        <h2>¿QUÉ TAN RÁPIDO?</h2>
+        <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+            <button class="btn-peque" onclick="configurarYJugar('peque')">¡A TODA MECHA! 🔥</button>
+            <button class="btn-medio" onclick="configurarYJugar('medio')">AHÍ VAMOS 🤙</button>
+            <button class="btn-grande" onclick="configurarYJugar('grande')">RELAJADO 🐢</button>
+        </div>
+        <button onclick="showScreen('screen-home')" class="link-discreto">Echarse pa' atrás</button>
+    </div>
+
+    <!-- RULETA -->
+    <div id="screen-roulette" class="screen">
+        <h2>LA VAINA ES:</h2>
+        <div class="card"><div id="tema-display">...</div></div>
+        <div id="controles-tema" style="display:none; width:100%; flex-direction:column; gap:10px;">
+            <button onclick="iniciarJuego()" style="background:#111; color:#FFD700">¡PRÉNDELA PUES!</button>
+            <button onclick="girarRuleta()" class="btn-secondary">CAMBIAR TEMA</button>
+        </div>
+    </div>
+
+    <!-- JUEGO -->
+    <div id="screen-game" class="screen">
+        <h3 id="tema-juego" style="color:#FFD700; text-shadow: 2px 2px 0 #111;">TEMA</h3>
+        <div class="card"><div id="letra-display" class="big-text">A</div></div>
+        <button onclick="cambiarLetra()" style="height:120px; font-size:1.8rem;">SIGUIENTE</button>
+        
+        <button onclick="omitirLetra()" class="btn-omitir">
+            ¡PASA ESA VAINA! 😱
+            <span style="display:block; font-size:0.6rem; font-weight:normal;">(Acelera el peo por gafo)</span>
+        </button>
+
+        <button onclick="cancelarPartida()" class="link-discreto" style="color:white; font-weight:bold;">🛑 CANCELAR PARTIDA</button>
+    </div>
+
+    <!-- FINAL -->
+    <div id="screen-end" class="screen">
+        <h1 style="font-size:4rem; color:#FFD700;">¡PUM!</h1>
+        <h2>TE JODISTE</h2>
+        <div class="card">
+            <div id="resultado-final" style="font-size:1.4rem; font-weight:bold;">...</div>
+        </div>
+        <button onclick="otraRonda()">¡OTRA RONDA!</button>
+        <button onclick="showScreen('screen-setup')" class="btn-secondary">CAMBIAR EL GRUPO</button>
+    </div>
+
+    <!-- SUGERENCIAS -->
+    <div id="screen-sugerencias" class="screen">
+        <h2>BUZÓN DEL PEO</h2>
+        <p>¿Falta un tema? ¿Quieres otra penitencia? Habla claro:</p>
+        <form action="https://formspree.io/f/mzdbjdbd" method="POST" style="width:100%;" onsubmit="alert('¡Gracias, pana! Ya lo chequeamos.')">
+            <textarea name="mensaje" placeholder="Ej: Pongan temas de Radio Rochela..." required style="height:100px; width:100%; box-sizing:border-box;"></textarea>
+            <button type="submit">MANDAR</button>
+        </form>
+        <button onclick="showScreen('screen-home')" class="link-discreto">Volver</button>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS (200 TEMAS / 100 PENITENCIAS) ---
+        const DB_TEMAS = {
+            general: ["Rellenos de Arepa", "Marcas de Harina Pan", "Tipos de Ron", "Groserías criollas", "Dichos de mamá", "Personajes de Radio Rochela", "Comida de calle", "Golosinas de los 90", "Cantantes de Salsa", "Excusas para llegar tarde", "Mentiras de hombres", "Mentiras de mujeres", "Remedios de abuela", "Juegos de infancia", "Tipos de borrachos", "Insultos sifrinos", "Nombres de malandros", "Chucherías Savoy", "Programas de RCTV", "Cosas que huelen a perro caliente", "Pueblos de Venezuela", "Marcas de refresco viejas", "Equipos de la LVBP", "Jugadores de la Vinotinto", "Cosas que dan ratón", "Canciones de Simón Díaz", "Instrumentos musicales", "Tipos de queso", "Nombres de busetas", "Slogans publicitarios", "Cosas de Bodega", "Cosas de caja CLAP", "Influencers venezolanos", "Cosas que dice un choro", "Nombres de moteles", "Frases de peluquera", "Cosas de fiesta infantil", "Marcas de margarina", "Nombres de peluquerías de barrio", "Tipos de empanadas", "Cantantes de música urbana", "Cosas que haces cuando se va la luz", "Marcas de margarina", "Cosas que dice un taxista", "Nombres de programas de chismes", "Frases de animadores de TV", "Marcas de aceite para motor", "Nombres de periódicos", "Frases de una suegra", "Cosas de taller mecánico", "Cosas que se empeñan", "Nombres de farmacias", "Sabores de helados Efe", "Cosas que haces en la playa", "Marcas de café", "Nombres de playas", "Marcas de salsa de tomate", "Cosas de sala de espera del IVSS", "Tipos de pasapalos", "Nombres de bancos venezolanos", "Cosas que hay en una licorería", "Vendedores ambulantes", "Frases de un vigilante", "Centros Comerciales", "Marcas de pasta", "Cosas de zapatería", "Telenovelas famosas", "Dichos de gente vieja", "Cosas de ferretería", "Marcas de detergente", "Nombres de perfumes baratos", "Cosas de gimnasio de barrio", "Nombres de líneas aéreas", "Frases de un profesor de la UCV", "Cosas que hay en un Mercal", "Marcas de cigarros", "Nombres de canales de TV", "Frases de un borracho", "Cosas de panadería", "Nombres de heladerías", "Cosas que se compran en el semáforo", "Palabras que terminan en 'ITO'", "Cosas que hay en un bolso", "Nombres de santos", "Frases de Miss Venezuela", "Marcas de mayonesa", "Cosas de ferretería", "Nombres de autopistas", "Frases de cajero automático", "Cosas que hay en un estuche de colegio", "Marcas de arroz", "Nombres de parques", "Cosas que huelen a Navidad", "Tipos de pan", "Frases de un mecánico", "Marcas de atún", "Cosas de ferretería", "Nombres de emisoras de radio", "Frases de un guía del Ávila"],
+            caracas: ["Estaciones del Metro", "Zonas de Sifrinos", "Zonas de Malandros", "Centros Comerciales", "Pueblos de El Ávila", "Sitios para comer en Galipán", "Líneas de camioneticas", "Personajes del centro", "Discotecas de Las Mercedes", "Cosas que pasan en el Metro", "Bares de Sabana Grande", "Kioscos de la UCV", "Nombres de avenidas", "Cosas de la Autopista", "Sitios de rumba viejos"],
+            zulia: ["Dichos Maracuchos", "Comida frita (Patacón/Mandoca)", "Cosas de la Feria", "Puente sobre el Lago", "Jugadores de las Águilas", "Gaiteros famosos", "Barrios de Maracaibo", "Cosas que dan calor", "Palabras con 'Verga'", "Cepillados famosos", "Nombres de gaitas", "Cosas del Mercado Las Pulgas", "Insultos maracuchos", "Arepas cabimeras", "Frases de rascado maracucho"],
+            gocho: ["Palabras Gochas", "Comida andina (Pisca/Pastelitos)", "Pueblos de los Andes", "Cosas que dan frío", "Sitios turísticos (Teleférico)", "Marcas de Miche", "Dichos de abuelos gochos", "Tipos de arepa de trigo", "Nombres de frailejones", "Cosas de la Feria del Sol", "Frases de un gocho molesto"],
+            oriente: ["Playas de Oriente", "Dichos orientales", "Pescados típicos", "Cosas de Margarita", "Insultos orientales", "Cantantes orientales", "Ciudades del oriente", "Nombres de peñeros", "Palabras que terminan en 'I'", "Marcas de ron oriental", "Sitios de Puerto La Cruz"],
+            llano: ["Carne en vara", "Cantantes de llanera", "Cosas de Coleo/Joropo", "Leyendas (El Silbón/La Sayona)", "Instrumentos (Cuatro/Arpa)", "Pueblos llaneros", "Nombres de hatos", "Cosas de ordeño", "Tipos de queso de mano", "Animales del llano", "Frases de veguero"]
+        };
+
+        const DB_PENITENCIAS = [
+            "Baila tambor en el medio de la sala", "Imita a un malandro pidiendo la hora", "Haz 10 flexiones gritando '¡Viva Venezuela!'", "Imita a Lila Morillo cantando", "Cuéntale un chisme falso al de la derecha", "Haz el paso de 'La Burrita'", "Imita a un colector: '¡Sube que hay puesto!'", "Tómate un shot de ron sin manos", "Habla como gocho por 2 rondas", "Haz como si vendieras empanadas en la playa", "Canta el coro de una gaita", "Hazle un piropo de albañil al de enfrente", "Imita a un sifrino", "Baila 'El Pavo Real'", "Cuenta un chiste de Jaimito", "Nombra 5 groserías seguidas", "Grita por la ventana: '¡Se prendió el peo!'", "Tómate un vaso de agua con sal", "Imita a Osmel Sousa evaluando a alguien", "Baila joropo con una escoba", "Canta el 'Alma Llanera' con voz de ópera", "Imita a Maite Delgado: '¡Buenas noches Poliedro!'", "Haz 20 sentadillas diciendo 'Arepa con queso'", "Imita a un borracho pidiendo otra fría", "Haz mímica de 'poniendo una inyección'", "Baila reggaetón vieja escuela", "Canta el Himno Nacional con sentimiento", "Imita el sonido de una moto Bera", "Habla como maracucho gritando", "Haz como si te estuvieras bañando con un tobo", "Imita a un predicador del Metro", "Canta 'Llorarás' de Oscar D'León", "Haz de cuenta que eres Miss Venezuela desfilando", "Llama a un contacto y dile: '¿Qué pasó, chamo?' y cuelga", "Escribe 'Soy un gafo' en el chat del grupo", "Imita el sonido de un gallo", "Dile algo bonito al que tienes a la izquierda", "Tómate un fondo blanco", "Imita a un guardia pidiendo los papeles", "Quédate sin parpadear por 30 segundos", "Haz 10 sentadillas con salto", "Canta 'La vaca mariposa'", "Habla susurrando la próxima ronda", "Imita a un gringo tratando de hablar español", "Haz de cuenta que eres un mimo", "Haz 5 burpees", "Imita a un locutor de radio de salsa", "Trata de tocarte la nariz con la lengua", "Imita a alguien con mucha picazón", "Canta el coro de 'Venezuela' ojos cerrados", "Imita a Maite Delgado", "Baila como un robot", "Canta 'Sopa de Caracol'", "Imita a un vendedor de café", "Dile a todos que los amas", "Haz mímica de 'haciendo una hallaca'", "Busca algo rojo y póntelo de sombrero", "Haz 10 saltos de tijera", "Imita a un gato peleando", "Imita a un bebé llorando", "Canta 'Moliendo Café'", "Imita a un comentarista de gol", "Haz mímica de 'pescando'", "Imita a una modelo de shampoo", "Haz mímica de 'limpiando vidrios'", "Imita a una vieja chismosa", "Haz mímica de 'atrapando una mosca'", "Habla como si tuvieras una papa en la boca", "Canta una de Servando y Florentino", "Imita a un predicador", "Haz 10 flexiones", "Imita a un choro", "Haz mímica de 'cosiendo'", "Habla como robot", "Dile un secreto al de la derecha", "Imita a un odontólogo", "Haz 5 saltos", "Canta una de Caramelos de Cianuro", "Imita a un político", "Haz mímica de 'manejando'", "Haz mímica de 'subiendo cerro'", "Imita a un taxista", "Canta 'Barlovento'", "Haz mímica de 'sacando piojo'", "Dile al grupo quién es tu favorito", "Imita a un árbitro", "Haz una pose de Miss", "Imita a un santero", "Dibuja un bigote imaginario", "Baila como una loca", "Haz mímica de 'planchando'", "Imita a un bachaquero", "Canta 'Caballo Viejo'", "Haz 5 sapitos", "Imita a un pavo real", "Haz mímica de 'nadando'", "Imita a una suegra molesta", "Baila con una silla", "Haz 10 segundos de plancha", "Canta 'Guallando'"];
+
+        let bolsaTemas = [];
+        let juegoActivo = false;
+        let timerID = null;
+        let tiempoRestante = 0;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        // --- SONIDOS ---
+        function playTick() {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playExplosion() {
+            if(!audioCtx) return;
+            const bufferSize = audioCtx.sampleRate * 2;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const lowpass = audioCtx.createBiquadFilter();
+            lowpass.type = 'lowpass'; lowpass.frequency.value = 400;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+            source.connect(lowpass); lowpass.connect(gain); gain.connect(audioCtx.destination);
+            source.start();
+        }
+
+        // --- NAVEGACIÓN ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function configurarYJugar(modo) {
+            initAudio();
+            bolsaTemas = [];
+            if(document.getElementById('reg-general').checked) bolsaTemas.push(...DB_TEMAS.general);
+            if(document.getElementById('reg-caracas').checked) bolsaTemas.push(...DB_TEMAS.caracas);
+            if(document.getElementById('reg-zulia').checked) bolsaTemas.push(...DB_TEMAS.zulia);
+            if(document.getElementById('reg-gocho').checked) bolsaTemas.push(...DB_TEMAS.gocho);
+            if(document.getElementById('reg-oriente').checked) bolsaTemas.push(...DB_TEMAS.oriente);
+            if(document.getElementById('reg-llano').checked) bolsaTemas.push(...DB_TEMAS.llano);
+
+            if(modo === 'peque') tiempoRestante = 20000;
+            else if(modo === 'medio') tiempoRestante = 40000;
+            else tiempoRestante = 70000;
+
+            girarRuleta();
+            showScreen('screen-roulette');
+        }
+
+        function girarRuleta() {
+            document.getElementById('controles-tema').style.display = 'none';
+            const display = document.getElementById('tema-display');
+            let i = 0;
+            const anim = setInterval(() => {
+                display.innerText = bolsaTemas[Math.floor(Math.random()*bolsaTemas.length)];
+                if(i++ > 15) {
+                    clearInterval(anim);
+                    document.getElementById('controles-tema').style.display = 'flex';
+                }
+            }, 80);
+        }
+
+        function iniciarJuego() {
+            showScreen('screen-game');
+            document.getElementById('tema-juego').innerText = document.getElementById('tema-display').innerText;
+            juegoActivo = true;
+            cambiarLetra();
+            motorJuego();
+        }
+
+        function motorJuego() {
+            if(!juegoActivo) return;
+            playTick();
+            let delay = tiempoRestante > 5000 ? 800 : 250;
+            tiempoRestante -= delay;
+            if(tiempoRestante <= 0) finJuego();
+            else timerID = setTimeout(motorJuego, delay);
+        }
+
+        function cambiarLetra() {
+            const letras = "ABCDEfGHIJLMNOPQRSTV".split("");
+            document.getElementById('letra-display').innerText = letras[Math.floor(Math.random()*letras.length)];
+        }
+
+        function omitirLetra() {
+            tiempoRestante -= (tiempoRestante * 0.15); // ACELERA EL TIEMPO
+            cambiarLetra();
+        }
+
+        function finJuego() {
+            juegoActivo = false;
+            clearTimeout(timerID);
+            playExplosion();
+            
+            const hayPen = document.getElementById('opt-penitencias').checked;
+            const res = document.getElementById('resultado-final');
+            if(hayPen) {
+                res.innerText = DB_PENITENCIAS[Math.floor(Math.random()*DB_PENITENCIAS.length)];
+            } else {
+                res.innerText = "¡FONDO BLANCO!";
+            }
+            
+            document.getElementById('modal-mensaje').innerText = res.innerText;
+            document.getElementById('modal-explosion').classList.add('active');
+        }
+
+        function declinarVaina() {
+            const insultos = ["¡Tremendo gafo!", "¡Pura paja contigo!", "¡Mardito cobarde!", "¡Qué mantequilla!", "¡Eres un bolsa!"];
+            alert(insultos[Math.floor(Math.random()*insultos.length)] + " Ahora pagas doble por pendejo.");
+            cerrarModal();
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-explosion').classList.remove('active');
+            showScreen('screen-end');
+        }
+
+        function otraRonda() {
+            configurarYJugar('medio');
+        }
+
+        function cancelarPartida() {
+            juegoActivo = false;
+            clearTimeout(timerID);
+            showScreen('screen-home');
+        }
+
+        function compartirApp() {
+            if (navigator.share) {
+                navigator.share({ title: '¡Se Prendió el Peo!', url: window.location.href });
+            }
+        }
+    </script>
+</body>
+</html>
